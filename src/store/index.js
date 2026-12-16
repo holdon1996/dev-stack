@@ -12,6 +12,7 @@ import { createNodeSlice } from './nodeSlice';
 import { createSiteSlice } from './siteSlice';
 import { createProcessSlice } from './processSlice';
 import { createGuideSlice } from './guideSlice';
+import { createAgentApiSlice } from './agentApiSlice';
 
 const mergePersistedVersions = (defaults, savedVersions = []) => {
     const merged = defaults.map(v => {
@@ -50,6 +51,7 @@ export const useStore = create(
             ...createSiteSlice(...a),
             ...createProcessSlice(...a),
             ...createGuideSlice(...a),
+            ...createAgentApiSlice(...a),
         }),
         {
             name: 'devstack-storage-v3',

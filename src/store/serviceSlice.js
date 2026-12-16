@@ -1,4 +1,4 @@
-import { getApacheDir, getMailpitExe, getMysqlDir } from '../lib/paths';
+import { getApacheDir, getDevDir, getMailpitExe, getMysqlDir, getWwwDir } from '../lib/paths';
 
 const getVersionFromServicePath = (path, prefix) => {
     const normalized = (path || '').replace(/\\/g, '/');
@@ -644,6 +644,27 @@ export const createServiceSlice = (set, get) => ({
         return true;
     },
 
+    /** Writes the AI agent guide (AGENTS.md + CLAUDE.md) to the DevStack folder. */
+    _writeAgentGuide: async () => {
+        try {
+            const { invoke } = await import('@tauri-apps/api/core');
+            const [{ agentGuideWrites }, { default: template }] = await Promise.all([
+                import('../lib/agentGuide'),
+                import('../lib/agent-guide.md?raw'),
+            ]);
+            const st = get();
+            const devDir = getDevDir(st);
+            const read = (name) => invoke('read_text_file', { path: `${devDir}/${name}` }).catch(() => null);
+            const [agents, claude] = await Promise.all([read('AGENTS.md'), read('CLAUDE.md')]);
+            const writes = agentGuideWrites(template, { devDir, wwwDir: getWwwDir(st) }, { agents, claude });
+            for (const [name, content] of writes) {
+                await invoke('write_text_file', { path: `${devDir}/${name}`, content });
+            }
+        } catch (e) {
+            console.error('agent guide write failed:', e);
+        }
+    },
+
     initApp: async () => {
         try {
             const { invoke } = await import('@tauri-apps/api/core');
@@ -706,6 +727,8 @@ export const createServiceSlice = (set, get) => ({
         await import('@tauri-apps/api/core')
             .then(({ invoke }) => invoke('set_devstack_dir', { dir: get().settings.devStackDir || '' }))
             .catch(e => console.error('set_devstack_dir failed:', e));
+        get()._writeAgentGuide();
+        get().syncAgentApi();
 
         // Sync persisted ports to services
         const s = get().settings;

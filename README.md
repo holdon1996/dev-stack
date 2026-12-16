@@ -91,9 +91,20 @@ It focuses on:
 
 A project can ship its DevStack site settings in a `devstack.json` (domains, HTTPS, Vite ports, PHP FastCGI pool size, groups, queue / scheduler processes). Put it in the workspace next to the repositories (it is found up to two folder levels below `www`).
 
-- Teammates clone the repositories into `www`, open `Domains` > `Project config` and press `Import`: every listed project is configured in one apply. The confirmation lists the processes the file defines before anything is saved.
+- Teammates clone the repositories into `www`, open `Projects` > `Project config (devstack.json)` and press `Import`: every listed project is configured in one apply. The confirmation lists the processes the file defines before anything is saved.
 - After changing site settings, use `Export devstack.json` and commit the file.
 - Machine-specific values (FastCGI port blocks, install paths) are never written to the file.
+
+## Set Up Projects With An AI Agent
+
+On every start DevStack writes `AGENTS.md` to its install folder, plus a `CLAUDE.md` that imports it. The guide tells an AI coding agent (Claude Code, Codex, Cursor, …) where PHP, MySQL and Node live, how to install dependencies and create the database, and how to describe the sites in a `devstack.json`.
+
+- Turn on `Settings` > `Allow AI agents to control DevStack` (off by default). While it is on, DevStack listens on `127.0.0.1` at a random port and writes the address and a token to `agent-api.json` in its folder; the token changes on every start. The agent can then install PHP / Node / MySQL / Apache versions, start services and import `devstack.json` without you opening those pages.
+- Open the agent in the DevStack folder, or in a project under `www` (Claude Code also reads `CLAUDE.md` from parent folders), and ask it to set up the project.
+- The `Guide` page has these steps and a ready-to-copy request for the agent (`Set up a project with an AI agent`).
+- The agent never writes vhosts or the hosts file. Importing `devstack.json` still shows the usual confirmation in DevStack, so you see the domains and the commands the file will run before anything is applied.
+- Requests from a browser (any `Origin` header) or for another `Host` are refused. Every agent action is shown as a notification and written to `logs/devstack-app.log`.
+- DevStack refreshes only its own `AGENTS.md`. If you replace that file or write your own `CLAUDE.md`, DevStack leaves it alone.
 
 When something fails, `logs/devstack-app.log` in the DevStack folder keeps the app errors; send it with the Apache tab of the `Logs` page when asking for help.
 

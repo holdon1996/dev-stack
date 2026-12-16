@@ -33,6 +33,7 @@ use site_config::{
     mkcert_install, port_owner, read_text_file, run_program, set_user_env, stop_windows_service, sync_hosts_domains,
     write_managed_block,
 };
+mod agent_api;
 mod db_tools;
 use db_tools::{mysql_dump, mysql_exec, mysql_import};
 
@@ -1024,6 +1025,7 @@ pub(crate) fn terminate_pid(pid: u32) -> bool {
 /// Stops the processes DevStack started (procman + service binaries inside the
 /// DevStack folder). Runs on window close and tray Quit, so Alt+F4 behaves the same.
 fn stop_devstack_processes(app: &tauri::AppHandle) {
+    agent_api::agent_api_stop();
     proc_stop_all();
     let state = app.state::<AppState>();
     let dir = state.devstack_dir.lock().unwrap().clone();
@@ -1061,7 +1063,7 @@ fn quit_in_background(app: &tauri::AppHandle) {
 }
 
 /// Shows the main window, unless the app is already quitting.
-fn show_main_window(app: &tauri::AppHandle) {
+pub(crate) fn show_main_window(app: &tauri::AppHandle) {
     if QUITTING.load(Ordering::SeqCst) {
         return;
     }
@@ -3631,7 +3633,10 @@ pub fn run() {
             run_program,
             mysql_dump,
             mysql_exec,
-            mysql_import
+            mysql_import,
+            agent_api::agent_api_start,
+            agent_api::agent_api_stop,
+            agent_api::agent_api_respond
         ])
         .setup(|app| {
             let _ = cleanup_webview_state_for_fresh_install();

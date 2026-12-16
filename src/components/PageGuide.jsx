@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LifeBuoy, RefreshCw, ArrowRight, Copy, Check, Wrench, Loader } from 'lucide-react';
 import { useStore } from '../store';
 import { RECIPES, TROUBLESHOOTING, checklistDone } from '../lib/guide';
+import { getDevDir, toWinPath } from '../lib/paths';
 
 const Card = ({ id, title, desc, actions, children }) => (
   <section id={id} className="bg-surface border border-border rounded-xl p-5 scroll-mt-4">
@@ -92,13 +93,14 @@ const Checklist = () => {
 
 const Recipe = ({ recipe }) => {
   const { setActivePage, t } = useStore();
+  const dir = useStore(s => toWinPath(getDevDir(s)));
   return (
     <Card id={`recipe-${recipe.id}`} title={t(`guideRecipe_${recipe.id}`)} desc={t(`guideRecipe_${recipe.id}_intro`)}>
       <ol className="m-0 pl-0 list-none flex flex-col gap-2.5">
         {recipe.steps.map((step, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="w-5 h-5 rounded-full bg-accent/15 text-accent text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
-            <span className="flex-1 text-[12px] leading-relaxed text-textDim">{t(`guideRecipe_${recipe.id}_${i + 1}`)}</span>
+            <span className="flex-1 text-[12px] leading-relaxed text-textDim">{t(`guideRecipe_${recipe.id}_${i + 1}`, { dir })}</span>
             {step.page && (
               <button type="button" className="btn-ghost text-[11px] py-0.5 px-2 flex items-center gap-1 shrink-0" onClick={() => setActivePage(step.page)}>
                 {t(`page_${step.page}`)} <ArrowRight size={11} />
@@ -108,6 +110,7 @@ const Recipe = ({ recipe }) => {
         ))}
       </ol>
       {recipe.id === 'vite' && <CopyBlock text={VITE_SNIPPET} />}
+      {recipe.id === 'ai' && <CopyBlock text={t('guideRecipe_ai_prompt', { dir })} />}
     </Card>
   );
 };

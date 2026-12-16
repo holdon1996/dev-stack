@@ -43,6 +43,7 @@ export const checklistDone = (rows) => rows.length > 0 && rows.every(r => r.stat
 
 /** Recipes: numbered steps, each optionally linking to the page where it is done. */
 export const RECIPES = [
+    { id: 'ai', steps: [{ page: 'settings' }, {}, {}, {}, {}] },
     {
         id: 'team',
         steps: [

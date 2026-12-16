@@ -102,6 +102,7 @@ const EditorField = ({ id, label, desc, value, placeholder, onChange, onBrowse, 
 const PageSettings = () => {
   const {
     settings, toggleSetting, updateSetting, showToast, locale, setLocale, browseForEditor, detectEditors, t,
+    agentApiUrl, toggleAgentApi,
     appUpdate, checkAppUpdate, openAppUpdateUrl, installAppUpdate,
   } = useStore();
   const [found, setFound] = React.useState([]);
@@ -208,6 +209,14 @@ const PageSettings = () => {
               <div className="text-[11px] text-muted">{t('startOnBootDesc')}</div>
             </div>
             <Toggle active={settings.startOnBoot} onToggle={() => toggleSetting('startOnBoot')} label={t('startOnBoot')} />
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[13px] font-semibold">{t('agentApi')}</div>
+              <div className="text-[11px] text-muted">{t('agentApiDesc')}</div>
+              {agentApiUrl && <div className="text-[11px] text-muted">{t('agentApiRunning', { url: agentApiUrl })}</div>}
+            </div>
+            <Toggle active={!!settings.agentApi} onToggle={toggleAgentApi} label={t('agentApi')} />
           </div>
         </Section>
 
