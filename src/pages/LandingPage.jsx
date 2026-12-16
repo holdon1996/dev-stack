@@ -20,7 +20,16 @@ const sections = [
   "MySQL management, query nhanh và theo dõi trạng thái dịch vụ",
   "Sites, virtual hosts, tunnel integrations và log viewer",
   "Cấu hình tập trung cho ports, startup, editor và update",
+  "Nhờ AI Agent (Claude Code, Codex, Cursor) setup project từ link Git",
 ];
+
+const agentSteps = [
+  ["Bật một lần", "Vào Cài đặt, bật \u201cCho phép AI Agent điều khiển DevStack\u201d. Mặc định tắt."],
+  ["Mở agent trong thư mục DevStack", "DevStack ghi sẵn file AGENTS.md ở thư mục cài, nên agent biết PHP, MySQL, Node nằm ở đâu và cần làm gì."],
+  ["Gửi link Git của project", "Agent tự clone code, cài đúng phiên bản PHP / Node, bật dịch vụ, tạo database, cấu hình .env và domain."],
+];
+
+const agentPrompt = "Đọc C:\\devstack\\AGENTS.md, rồi setup project <link git> trên DevStack. Chạy được thì gửi tôi đường dẫn.";
 
 function LandingPage() {
   return (
@@ -133,6 +142,32 @@ function LandingPage() {
                 <p className="mt-4 text-sm leading-7 text-slate-300">{feature.description}</p>
               </article>
             ))}
+          </section>
+
+          <section className="mt-16 rounded-[2rem] border border-emerald-300/20 bg-[linear-gradient(135deg,rgba(0,229,160,0.10),rgba(255,255,255,0.03))] p-7 sm:p-9">
+            <div className="inline-flex rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.28em] text-emerald-200">
+              Mới từ v1.0.33
+            </div>
+            <h2 className="mt-4 text-2xl font-semibold text-white sm:text-3xl">Setup project bằng AI Agent</h2>
+            <p className="mt-3 max-w-3xl text-[15px] leading-8 text-slate-300">
+              Không cần tự làm từng bước. Nhờ Claude Code, Codex hoặc Cursor setup project: agent đọc hướng dẫn DevStack để sẵn, tự cài và cấu hình. Bạn chỉ cần bấm xác nhận một lần.
+            </p>
+            <ol className="mt-7 grid gap-4 md:grid-cols-3">
+              {agentSteps.map(([title, description], i) => (
+                <li key={title} className="rounded-2xl border border-white/8 bg-slate-950/40 p-5">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-300/15 font-mono text-sm font-semibold text-emerald-200">{i + 1}</div>
+                  <div className="mt-3 text-lg font-semibold text-white">{title}</div>
+                  <p className="mt-2 text-sm leading-7 text-slate-300">{description}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 rounded-2xl border border-white/8 bg-[#05070a]/80 p-4">
+              <div className="font-mono text-xs uppercase tracking-[0.24em] text-slate-400">Câu lệnh mẫu</div>
+              <p className="mt-2 font-mono text-sm leading-7 text-emerald-100">{agentPrompt}</p>
+            </div>
+            <p className="mt-5 text-sm leading-7 text-slate-400">
+              An toàn: agent chỉ điều khiển được DevStack khi bạn bật tùy chọn, chỉ từ chính máy này (127.0.0.1, token đổi mỗi lần mở app). Trước khi áp dụng domain và lệnh của project, DevStack luôn hỏi bạn xác nhận.
+            </p>
           </section>
 
           <section className="mt-16 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
